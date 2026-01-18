@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wine Cultivar Origin Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .info-box {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group small {
+            color: #888;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .result-container.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .result-container.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+
+        .result-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .result-container.success .result-title {
+            color: #155724;
+        }
+
+        .result-container.error .result-title {
+            color: #721c24;
+        }
+
+        .result-details {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .confidence-bars {
+            margin-top: 20px;
+        }
+
+        .confidence-item {
+            margin-bottom: 12px;
+        }
+
+        .confidence-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .confidence-bar {
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 13px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .content {
+                padding: 25px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍷 Wine Cultivar Origin Prediction System</h1>
+            <p>Predict wine cultivar based on chemical properties using Machine Learning</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h3>ℹ️ How to Use</h3>
+                <p>Enter the chemical properties of your wine sample below. The system will analyze these values and predict which cultivar (origin class) the wine belongs to using a trained Random Forest Classifier.</p>
+            </div>
+
+            <form id="predictionForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="alcohol">Alcohol Content</label>
+                        <input type="number" id="alcohol" name="alcohol" step="0.01" required>
+                        <small>Range: 11.0 - 14.8</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="malic_acid">Malic Acid</label>
+                        <input type="number" id="malic_acid" name="malic_acid" step="0.01" required>
+                        <small>Range: 0.7 - 5.8</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="flavanoids">Flavanoids</label>
+                        <input type="number" id="flavanoids" name="flavanoids" step="0.01" required>
+                        <small>Range: 0.3 - 5.1</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="color_intensity">Color Intensity</label>
+                        <input type="number" id="color_intensity" name="color_intensity" step="0.01" required>
+                        <small>Range: 1.3 - 13.0</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hue">Hue</label>
+                        <input type="number" id="hue" name="hue" step="0.01" required>
+                        <small>Range: 0.48 - 1.71</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="proline">Proline</label>
+                        <input type="number" id="proline" name="proline" step="1" required>
+                        <small>Range: 278 - 1680</small>
+                    </div>
+                </div>
+
+                <div class="btn-container">
+                    <button type="submit" class="btn btn-primary" id="predictBtn">
+                        🔮 Predict Cultivar
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="resetBtn">
+                        🔄 Reset Form
+                    </button>
+                </div>
+            </form>
+
+            <div class="loader" id="loader"></div>
+
+            <div class="result-container" id="resultContainer">
+                <div class="result-title" id="resultTitle"></div>
+                <div class="result-details" id="resultDetails"></div>
+                <div class="confidence-bars" id="confidenceBars"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Wine Cultivar Prediction System | Machine Learning Project | Random Forest Classifier</p>
+            <p style="margin-top: 5px; font-size: 12px;">Developed for academic purposes</p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const predictBtn = document.getElementById('predictBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const loader = document.getElementById('loader');
+        const resultContainer = document.getElementById('resultContainer');
+        const resultTitle = document.getElementById('resultTitle');
+        const resultDetails = document.getElementById('resultDetails');
+        const confidenceBars = document.getElementById('confidenceBars');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Show loader
+            loader.style.display = 'block';
+            resultContainer.style.display = 'none';
+            predictBtn.disabled = true;
+
+            // Collect form data
+            const formData = {
+                alcohol: parseFloat(document.getElementById('alcohol').value),
+                malic_acid: parseFloat(document.getElementById('malic_acid').value),
+                flavanoids: parseFloat(document.getElementById('flavanoids').value),
+                color_intensity: parseFloat(document.getElementById('color_intensity').value),
+                hue: parseFloat(document.getElementById('hue').value),
+                proline: parseFloat(document.getElementById('proline').value)
+            };
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    showSuccess(result);
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            } finally {
+                loader.style.display = 'none';
+                predictBtn.disabled = false;
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            form.reset();
+            resultContainer.style.display = 'none';
+        });
+
+        function showSuccess(result) {
+            resultContainer.className = 'result-container success';
+            resultContainer.style.display = 'block';
+            
+            resultTitle.textContent = '✅ Prediction Complete!';
+            
+            resultDetails.innerHTML = `
+                <strong>Predicted Wine Cultivar:</strong> ${result.cultivar_name}<br>
+                <strong>Prediction Class:</strong> ${result.prediction}<br>
+                <br>
+                <strong>Input Values:</strong><br>
+                ${Object.entries(result.input_values).map(([key, val]) => 
+                    `• ${key}: ${val}`
+                ).join('<br>')}
+            `;
+
+            confidenceBars.innerHTML = '<strong>Confidence Levels:</strong>';
+            Object.entries(result.confidence).forEach(([cultivar, confidence]) => {
+                const confidenceDiv = document.createElement('div');
+                confidenceDiv.className = 'confidence-item';
+                confidenceDiv.innerHTML = `
+                    <div class="confidence-label">
+                        <span>${cultivar}</span>
+                        <span>${confidence.toFixed(2)}%</span>
+                    </div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" style="width: ${confidence}%">
+                            ${confidence > 20 ? confidence.toFixed(1) + '%' : ''}
+                        </div>
+                    </div>
+                `;
+                confidenceBars.appendChild(confidenceDiv);
+            });
+        }
+
+        function showError(errorMessage) {
+            resultContainer.className = 'result-container error';
+            resultContainer.style.display = 'block';
+            
+            resultTitle.textContent = '❌ Prediction Failed';
+            resultDetails.innerHTML = `<strong>Error:</strong> ${errorMessage}`;
+            confidenceBars.innerHTML = '';
+        }
+
+        // Add sample data button functionality
+        function loadSampleData() {
+            document.getElementById('alcohol').value = 13.2;
+            document.getElementById('malic_acid').value = 2.3;
+            document.getElementById('flavanoids').value = 2.8;
+            document.getElementById('color_intensity').value = 5.6;
+            document.getElementById('hue').value = 1.04;
+            document.getElementById('proline').value = 1050;
+        }
+
+        // Optional: Add a sample data button
+        const sampleBtn = document.createElement('button');
+        sampleBtn.type = 'button';
+        sampleBtn.className = 'btn btn-secondary';
+        sampleBtn.textContent = '📋 Load Sample Data';
+        sampleBtn.onclick = loadSampleData;
+        document.querySelector('.btn-container').insertBefore(sampleBtn, resetBtn);
+    </script>
+</body>
+</html>
